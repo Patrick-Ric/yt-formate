@@ -1,0 +1,7 @@
+__pycache__/
+*.bak-*
+*.zip
+# nur lokal
+/windows/
+/ytformate.ico
+/test_*_integration.py

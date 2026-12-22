@@ -1,0 +1,10 @@
+In diesem Ordner liegt yt-Formate, eine deutschsprachige Oberfläche für yt-dlp (Python, PyQt6). Richte sie auf diesem Linux-Rechner ein.
+
+Lies zuerst LINUX-ANLEITUNG.md vollständig und halte dich daran. Dann:
+1. Stell fest, welche Distribution läuft und welche Programme fehlen.
+2. Frag mich einmal gesammelt, bevor du etwas herunterlädst oder installierst. Nutze nur die Quellen aus der Anleitung.
+3. Führe installieren.sh aus, damit yt-Formate im Anwendungsmenü erscheint.
+4. Geh die Prüfliste durch und behebe Fehler. Lass Aussehen und Bedienung, wie sie sind.
+
+Sag am Ende ehrlich, was funktioniert, was nicht und was du nicht prüfen konntest.
+Ich bin kein Programmierer. Antworte auf Deutsch und in einfachen Worten.
