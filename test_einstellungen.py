@@ -599,6 +599,32 @@ def t_codec():
     check(got == [("243+251", ".webm"), ("243+140", ".mkv"), ("396+140", ".mp4"), ("396+251", ".webm"), ("134+251", ".mkv"),
                   ("243+251", ".mp4"), ("134+140", ".mkv"), ("396+251", ".webm"), ("134+140", ".mkv"), ("396+251", ".webm")],
           f"Codec und Container unabhängig wählbar: {got}")
+    def column(codec, audio, box):
+        plan(codec, audio, box)
+        return sorted({(w.fmt_table.item(r, 5).text(), w.fmt_table.item(r, 4).text()) for r in range(w.fmt_table.rowCount())})
+    w.cmb_res.setCurrentIndex(w.cmb_res.findData("640x360"))
+    alle = ("AV1", "H.264", "VP9")
+    for box in ("mp4", "mkv"):
+        got = column("", "opus", box)
+        check(got == [(c, box) for c in alle], f"Spalte Container zeigt überall {box}: {got}")
+    got = column("", "opus", "webm")
+    check(got == [("AV1", "webm"), ("H.264", "mkv (webm geht nicht)"), ("VP9", "webm")], f"Spalte Container webm, wo es geht: {got}")
+    tips = [w.fmt_table.item(r, 4).toolTip() for r in range(w.fmt_table.rowCount()) if w.fmt_table.item(r, 5).text() == "H.264"]
+    check(tips and all("passt nicht in webm" in x for x in tips), "Hinweis, warum es mkv wird")
+    both = {"format_id": "18", "ext": "mp4", "vcodec": "avc1.42001E", "acodec": "mp4a.40.2"}
+    got = [(w._row_container(both, None)[0], "bleibt mp4" in w._row_container(both, None)[1])]
+    w.opts = {**w.opts, "merge_container": "mkv"}
+    got.append(w._row_container(both, None)[0])
+    check(got == [("mp4", True), "mkv"], f"Fertige Datei vom Server: {got}")
+    got = column("", "opus", "")
+    check(got == [("AV1", "webm"), ("H.264", "mkv"), ("VP9", "webm")], f"Container automatisch: {got}")
+    w.fmt_table.sortItems(4)
+    w.fmt_table.selectRow(0)
+    fid = w.selected_format_id()
+    w.cmb_container.setCurrentIndex(w.cmb_container.findData("mp4"))
+    check(w.selected_format_id() == fid and "Zusammenführung .mp4" in w.plan_label.text() and "webm" not in w.plan_label.text(),
+          f"Angeklickte Zeile bleibt beim Wechsel: {w.plan_label.text()}")
+    w.fmt_table.clearSelection()
     plan("avc", "aac", "webm")
     check("passt nicht in webm" in w.plan_label.text() and "etwa 11 MiB" in w.plan_label.text(), f"Planzeile: {w.plan_label.text()}")
     check(w.fmt_table.rowCount() == 2 and w.fmt_table.item(0, 5).text() == "H.264", "Tabelle filtert nach Codec und nennt ihn beim Namen")

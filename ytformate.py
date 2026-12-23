@@ -1156,14 +1156,13 @@ def build_download_plan(formats, audio_choice, codec, lang, res_key, opts=None,
     if af is None:
         return {"error": "Kein passender Audio-Stream für Audioformat/Sprache."}
     aid = str(af.get("format_id") or "")
-    aext = (af.get("ext") or "").lower()
     _key, fam_label, _f = audio_family_info(af)
     fl = lang_base(af.get("language"))
     abr = af.get("abr") or af.get("tbr")
     abr_s = f"{abr:.0f} kbit/s" if isinstance(abr, (int, float)) and abr else ""
     adesc = " ".join(p for p in (
         f"Audio {aid}",
-        f"{fam_label}/{aext}" if aext else fam_label,
+        fam_label,
         abr_s,
         f"[{fl}]" if fl else "",
     ) if p)
@@ -4439,6 +4438,7 @@ class MainWin(QWidget):
             return
         self._update_size_hints()
         self._update_langs_button()
+        self._update_container_column()
         if self._bulk:
             self._update_bulk_plan(subs_text)
             return
@@ -4466,6 +4466,49 @@ class MainWin(QWidget):
         size = selector_size(selector, self._formats) if selector else 0
         return f" · etwa {fmt_size(size)}" if size else ""
 
+    def _row_container(self, f, added_audio):
+        """(Container der fertigen Datei, Erklärung) für eine Zeile der Formattabelle."""
+        kind = stream_kind(f)
+        ext = (f.get("ext") or "").lower()
+        chosen = self.opts["merge_container"]
+        if kind == "audio":
+            return result_ext(ext, "audio", self.opts), f"Tonspur auf dem Server: {ext}"
+        if kind != "video" or added_audio is None:
+            # Bild und Ton stecken schon in einer Datei; nur mp4/mkv packt yt-dlp um.
+            out = chosen if chosen in ("mp4", "mkv") else ext
+            tip = f"Datei auf dem Server: {ext}"
+            if chosen == "webm" and out != "webm":
+                tip += f"\nBild und Ton sind schon verpackt und passen nicht in webm, es bleibt {out}."
+            return out, tip
+        audio_choice, _codec, lang, _res = self.current_preset()
+        extras = extra_audio_streams(self._formats, audio_choice, lang, self._extra_langs)
+        out = result_ext("mkv" if extras else merged_ext(f, added_audio), "video", self.opts)
+        tip = (f"Container der fertigen Datei: {out}\n"
+               f"Auf dem Server: Bild {ext}, Ton {added_audio.get('ext') or '?'}")
+        if chosen == "webm" and out != "webm":
+            tip += "\nDiese Kombination passt nicht in webm, deshalb wird es mkv."
+        return out, tip
+
+    def _update_container_column(self):
+        """Spalte „Container“ an Container, Ton und Sprachen anpassen (Zeilenwahl bleibt)."""
+        t = self.fmt_table
+        if self._bulk or not self._formats:
+            return
+        audio_choice, _codec, lang, res = self.current_preset()
+        added = None if res == "audio" else pick_audio_stream(self._formats, audio_choice, lang)
+        sorting = t.isSortingEnabled()
+        t.setSortingEnabled(False)      # sonst springen Zeilen während der Schleife
+        t.blockSignals(True)
+        for r in range(t.rowCount()):
+            f = self._formats[t.item(r, 0).data(Qt.ItemDataRole.UserRole)]
+            out, tip = self._row_container(f if isinstance(f, dict) else {}, added)
+            it = SortItem(out + (" (webm geht nicht)" if self.opts["merge_container"] == "webm" and out != "webm"
+                          and res != "audio" else ""), out)
+            it.setToolTip(tip)
+            t.setItem(r, 4, it)
+        t.blockSignals(False)
+        t.setSortingEnabled(sorting)
+
     def _row_preview(self, f):
         """Beschreibung der angeklickten Tabellenzeile für die Plan-Zeile."""
         kind = stream_kind(f)
@@ -4481,9 +4524,8 @@ class MainWin(QWidget):
             af = pick_audio_stream(self._formats, audio_choice, lang)
             if af is None:
                 return text + " – keine passende Tonspur zur Vorauswahl"
-            out = result_ext(merged_ext(f, af), "video", self.opts)
             text += (f" + Audio {af.get('format_id')} {audio_family_info(af)[1]}"
-                     f" → Zusammenführung .{out}")
+                     f" → Zusammenführung .{self._row_container(f, af)[0]}")
         best = max((format_dims(x)[1] for x in self._formats
                     if isinstance(x, dict) and stream_kind(x) in ("video", "both")), default=0)
         if h and best > h:

@@ -66,7 +66,7 @@ Bitte nur Videos laden, bei denen man das darf.
    Das Audiomenü nennt die Größe beim geladenen Video und markiert das sparsamste
    Format; das Codec-Menü sagt, welcher Codec am effizientesten ist.
    Darunter zeigt eine Zeile den geplanten Download, z. B.
-   `Video 134 H.264 640x360 + Audio 251-1 Opus/webm [de] → Zusammenführung .mkv · etwa 31 MiB`.
+   `Video 134 H.264 640x360 + Audio 251-1 Opus [de] → Zusammenführung .mkv · etwa 31 MiB`.
    Knopf **Video+Audio herunterladen** (bzw. **Audio herunterladen**) lädt genau
    diese Kombination; yt-dlp/ffmpeg führen Video- und Tonspur automatisch zu
    einer Datei zusammen. Standardwerte: beste Tonspur, H.264, Originalsprache,
@@ -86,7 +86,8 @@ Bitte nur Videos laden, bei denen man das darf.
    Sprache en auf passende Tonspuren; alles auf (egal)/(beste) zeigt alle
    Videozeilen.
 3. **Formattabelle** (ID, Typ, Auflösung, FPS, Container, Codecs, kbit/s,
-   Größe, Sprache/Hinweis) ist nach der Vorauswahl gefiltert. Spaltenkopf
+   Größe, Sprache/Hinweis) ist nach der Vorauswahl gefiltert. „Container“ nennt die
+   fertige Datei, nicht die Quelle auf dem Server. Spaltenkopf
    anklicken = sortieren (Zahlen, Datum, Dauer, Größe numerisch; nochmal =
    umgekehrt). Ist eine Zeile angeklickt, lädt der grüne Haupt-Knopf (oder ein
    Doppelklick) diese Zeile statt der Vorauswahl; die Zeile links neben dem Knopf
